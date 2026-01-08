@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Color Guessing Game</title>
+    <style>
+
+        *{
+            padding: 0;
+            margin: 0;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            background-color: #f2f2f2;
+        }
+        #gameContainer {
+            width: 50%;
+            margin: auto;
+            padding-bottom: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        #gameContainer h2{
+            font-weight: 500;
+            font-size: 25px;
+            padding: 12px 0;
+            color: #f2f2f2;
+            background-color: #3f8d0b;
+        }
+        #gameContainer #gameContainerContent{
+            width: 95%;
+            margin: auto;
+        }
+
+        #gameContainer #gameContainerContent p{
+            font-weight: 500;
+            font-size: 20px;
+            color: #2c2a2a;
+            margin: 15px 0;
+        }
+
+        #gameContainer p span{
+            font-weight: 600;
+            font-size: 20px;
+            color: #3f8d0b;
+            margin: 15px 0;
+        }
+
+        #colorBox {
+            font-size: 20px;
+            font-weight: bold;
+            padding: 12px;
+            margin: 25px auto;
+            border-radius: 5px;
+            border: 2px solid #2c2a2a;
+            display: inline-block;
+            background: #fff;
+            color: #2c2a2a;
+        }
+        .colorOption {
+            width: 65px;
+            height: 65px;
+            margin: 5px;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+        #newGameButton {
+            display: block;
+            margin: 20px auto;
+            padding: 15px 30px;
+            font-size: 16px;
+            cursor: pointer;
+            border: none;
+            background: #3f8d0b;
+            color: white;
+            border-radius: 5px;
+        }
+
+        /* Animations */
+        .wrong {
+            animation: fadeOut 0.4s ease-in-out;
+        }
+        @keyframes fadeOut {
+            0% { opacity: 1; }
+            50% { opacity: 0; transform: scale(0.8); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        .correct {
+            animation: correctEffect 0.5s ease-in-out;
+        }
+        @keyframes correctEffect {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.3); background-color: yellow; }
+            100% { transform: scale(1); }
+        }
+
+        .statusMessage {
+            opacity: 0;
+            animation: fadeIn 0.5s ease-in-out forwards;
+        }
+        @keyframes fadeIn {
+            0% { opacity: 0; }
+            100% { opacity: 1; }
+        }
+
+
+        .scoreUpdate {
+            animation: scoreEffect 0.5s ease-in-out;
+        }
+
+        @keyframes scoreEffect {
+            0% { transform: scale(1); color: #3f8d0b; }
+            50% { transform: scale(1.5); color: #28a745; }
+            100% { transform: scale(1); color: #3f8d0b; }
+        }
+
+        /* media query */
+
+        @media screen and (max-width:950px){
+            #gameContainer {
+                width: 65%;
+                
+            }
+        }
+        @media screen and (max-width:750px){
+            #gameContainer {
+                width: 75%;
+                
+            }
+        }
+
+        @media screen and (max-width:550px){
+            #gameContainer {
+                width: 90%;
+                
+            }
+         
+        }
+
+        @media screen and (max-width:450px){
+           
+            #gameContainer h2{
+                font-size: 20px;
+            }
+            #colorBox{
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <h2 data-testid="gameInstructions">Guess the correct color!</h2>
+        <div id="gameContainerContent">
+            <div id="colorBox" data-testid="colorBox"></div>
+            <div id="colorOption" data-testid="colorOption"></div>
+            <p id="gameStatus" data-testid="gameStatus"></p>
+            <p>Score: <span id="score" data-testid="score">0</span></p>
+            <button id="newGameButton" data-testid="newGameButton">New Game</button>
+        </div>
+    </div>
+    
+    <script>
+        const colorBox = document.getElementById('colorBox');
+        const colorOption = document.getElementById('colorOption');
+        const gameStatus = document.getElementById('gameStatus');
+        const scoreDisplay = document.getElementById('score');
+        const newGameButton = document.getElementById('newGameButton');
+    
+        let score = 0;
+        let colors = [];
+        let targetColor = '';
+    
+        function generateRandomColor() {
+            const r = Math.floor(Math.random() * 256);
+            const g = Math.floor(Math.random() * 256);
+            const b = Math.floor(Math.random() * 256);
+            return `rgb(${r}, ${g}, ${b})`;
+        }
+    
+        function setupGame() {
+            colors = Array.from({ length: 6 }, generateRandomColor);
+            targetColor = colors[Math.floor(Math.random() * colors.length)];
+            colorBox.textContent = targetColor;
+            
+            colorOption.innerHTML = '';
+            colors.forEach(color => {
+                const button = document.createElement('button');
+                button.classList.add('colorOption');
+                button.style.backgroundColor = color;
+                button.setAttribute('data-testid', 'colorOption');
+                button.addEventListener('click', (event) => checkGuess(event, color));
+                colorOption.appendChild(button);
+            });
+            
+            gameStatus.textContent = '';
+        }
+    
+        function checkGuess(event, selectedColor) {
+            const button = event.target;
+    
+            if (selectedColor === targetColor) {
+                gameStatus.textContent = 'Correct!';
+                gameStatus.style.color = 'green';
+                gameStatus.classList.add('statusMessage');
+                button.classList.add('correct');
+    
+                score++;
+                scoreDisplay.textContent = score;
+                scoreDisplay.classList.add('scoreUpdate');
+    
+                setTimeout(() => {
+                    scoreDisplay.classList.remove('scoreUpdate');
+                    setupGame();
+                }, 500);
+            } else {
+                gameStatus.textContent = 'Wrong, try again!';
+                gameStatus.style.color = 'red';
+                gameStatus.classList.add('statusMessage');
+                button.classList.add('wrong');
+    
+                setTimeout(() => button.classList.remove('wrong'), 400);
+            }
+        }
+    
+        newGameButton.addEventListener('click', () => {
+            score = 0; 
+            scoreDisplay.textContent = score;
+            setupGame();
+        });
+    
+        setupGame();
+    </script>
+    
+</body>
+</html>
